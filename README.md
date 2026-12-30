@@ -52,7 +52,7 @@ This skill does not translate English rules word for word. It replaces English-o
 
 Full rule derivation and references (including ISO 24495-1:2023, ISO/TS 24620-1:2015, Brazil's Lei nº 15.263/2025 *Política Nacional de Linguagem Simples*, and Europarl v7): [`references/regras-de-escrita.md`](references/regras-de-escrita.md).
 
-## Modes and Sentence-Length Presets
+## Modes, Presets, and Prompt Options
 
 - **`strict` mode** (procedures, error messages, tool descriptions, inter-agent instructions, system prompts): all rules enforced; `synonym-rotation` is a hard error.
 - **`flavored` mode** (READMEs, PR descriptions, changelogs, explanatory prose): structural rules enforced; `synonym-rotation` is advisory.
@@ -61,11 +61,31 @@ Full rule derivation and references (including ISO 24495-1:2023, ISO/TS 24620-1:
 
 Default agent output is **the rewritten Brazilian Portuguese text alone** (plus an optional single `Mantido como está:` line if a longer phrasing had to stay to preserve precision). Ask for a diff or rule table to see every rule applied.
 
+### Prompt options in chat
+
+Agent Skills accept options in natural language. Combine any of these in a single request:
+
+| Option | Values | Example phrasing |
+|---|---|---|
+| Mode | `strict` (default for procedures/errors) / `flavored` (prose/README) | `modo rigoroso` / `modo estilo STE` |
+| Sentence-length preset | `default` (22/27, default) / `europarl` (20/25) | `preset padrão (22/27)` / `preset Europarl (20/25)` |
+| Instruction verb form | Imperativo (`você`) / Infinitivo impessoal | `use imperativo (você)` / `use infinitivo impessoal` |
+| Output format | Rewritten text only (default) / Before-and-after rule table | `mostre a tabela antes/depois` / `show the diff` |
+| Linter check | Optional post-rewrite verification | `passe no linter depois` / `run the linter on the result` |
+
+Example combining multiple options:
+
+```text
+/asd-ste100-pt-br modo rigoroso, preset Europarl (20/25), use infinitivo impessoal e mostre a tabela antes/depois:
+<seu texto aqui>
+```
+
 ## The Linter
 
-`scripts/ste-lint-pt-br.py` uses only the Python standard library (Python 3.10+).
+`scripts/ste-lint-pt-br.py` uses only the Python standard library (Python 3.10+). Run `--help` for CLI flags and `--list-rules` for all 19 rule IDs.
 
 ```bash
+python3 scripts/ste-lint-pt-br.py --help
 python3 scripts/ste-lint-pt-br.py --selftest
 python3 scripts/ste-lint-pt-br.py --list-rules
 python3 scripts/ste-lint-pt-br.py arquivo.md
@@ -73,6 +93,20 @@ python3 scripts/ste-lint-pt-br.py --preset europarl --kind instruction manual.md
 python3 scripts/ste-lint-pt-br.py --mode flavored README.pt-BR.md
 printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | python3 scripts/ste-lint-pt-br.py --json
 ```
+
+### CLI flags
+
+| Flag | Values / default | Description |
+|---|---|---|
+| `--mode` | `strict` (default), `flavored` | `strict`: `synonym-rotation` is hard. `flavored`: `synonym-rotation` is advisory. |
+| `--preset` | `default` (default), `europarl` | `default`: 22/27 words. `europarl`: 20/25 words (Europarl v7 pt–en ratio 0.999). |
+| `--kind` | `description` (default), `instruction` | Selects the description or instruction word cap from the active preset. |
+| `--max-words N` | integer ≥ 1 | Overrides the sentence word limit directly. |
+| `--baseline N` | integer ≥ 0 (default `0`) | Tolerates up to `N` hard violations before exiting with code `1`. |
+| `--disable r1,r2` | comma-separated rule IDs | Silences named rules (list IDs with `--list-rules`). |
+| `--json` | flag | Prints structured JSON (`violations`, `hard_count`, `advisory_count`, `per_100_words`). |
+| `--list-rules` | flag | Prints all 19 rules with `[hard]` / `[advisory]` tags and descriptions. |
+| `--selftest` | flag | Runs the built-in self-test suite. |
 
 | Level | Rules |
 |---|---|

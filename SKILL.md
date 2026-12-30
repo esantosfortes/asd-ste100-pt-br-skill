@@ -39,6 +39,21 @@ O português usa preposições e artigos em expressões compostas que o inglês 
 
 Use o preset **Padrão pt-BR** quando o usuário não pedir outro limite. Aplique o preset **Europarl v7** sempre que o usuário pedir "preset Europarl", "limite rigoroso 20/25" ou máxima paridade com a ASD-STE100.
 
+## Opções aceitas no prompt
+
+O usuário pode combinar opções livremente no pedido:
+
+- **Modo**: `modo rigoroso` (`strict`) ou `modo estilo STE` (`flavored`).
+- **Preset de tamanho**: `preset padrão` (22/27) ou `preset Europarl` (20/25).
+- **Forma verbal de instruções**: `imperativo (você)` ou `infinitivo impessoal`.
+- **Formato de saída**: apenas o texto reescrito (padrão) ou tabela antes/depois com cada regra violada.
+- **Validação mecânica**: pedir para executar `scripts/ste-lint-pt-br.py` no resultado.
+
+```text
+/asd-ste100-pt-br modo rigoroso, preset Europarl (20/25), use infinitivo impessoal e mostre a tabela antes/depois:
+<texto>
+```
+
 ## Escopo e propriedade intelectual
 
 As categorias de regras seguem a ASD-STE100 Issue 9 (janeiro de 2025): 53 regras em 9 seções e um dicionário inglês de cerca de 900 palavras aprovadas. Este repositório **não** reproduz o dicionário oficial da ASD, porque a ASD proíbe redistribuição sem autorização escrita e o dicionário cobre apenas inglês. Em vez de dicionário fechado, este skill aplica o princípio central: escolha a palavra comum mais clara em pt-BR. Repita essa mesma palavra para o mesmo conceito.

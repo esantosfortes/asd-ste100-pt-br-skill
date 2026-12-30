@@ -60,7 +60,7 @@ Este skill não traduz regras do inglês ao pé da letra. Ele trata os problemas
 
 Leia a derivação completa e todas as fontes (incluindo ISO 24495-1:2023, ISO/TS 24620-1:2015, Lei nº 15.263/2025 e Europarl v7) em [`references/regras-de-escrita.md`](references/regras-de-escrita.md).
 
-## Modos e presets de comprimento
+## Modos, presets e opções no prompt
 
 - **Modo `strict` (Rigoroso)**: procedimentos, mensagens de erro, descrições de ferramentas, prompts e instruções entre agentes. A rotação de sinônimos falha a verificação.
 - **Modo `flavored` (Estilo STE)**: arquivos README, descrições de PR, changelogs e textos explicativos. A rotação de sinônimos vira apenas aviso (`advisory`).
@@ -69,11 +69,31 @@ Leia a derivação completa e todas as fontes (incluindo ISO 24495-1:2023, ISO/T
 
 Por padrão, o agente retorna **apenas o texto reescrito**, sem texto introdutório. Peça a tabela de regras quando quiser ver cada ajuste.
 
+### Opções no prompt
+
+Você escolhe opções em linguagem natural e combina várias no mesmo pedido:
+
+| Opção | Valores | Como pedir |
+|---|---|---|
+| Modo | `strict` (padrão para instruções e erros) / `flavored` (prosa e README) | `modo rigoroso` / `modo estilo STE` |
+| Preset de tamanho | `default` (22/27, padrão) / `europarl` (20/25) | `preset padrão (22/27)` / `preset Europarl (20/25)` |
+| Forma verbal | Imperativo (`você`) / Infinitivo impessoal | `use imperativo (você)` / `use infinitivo impessoal` |
+| Formato de saída | Apenas texto reescrito (padrão) / Tabela antes e depois | `mostre a tabela antes/depois` / `show the diff` |
+| Validação no linter | Verificação opcional após a reescrita | `passe no linter depois` |
+
+Exemplo combinando várias opções:
+
+```text
+/asd-ste100-pt-br modo rigoroso, preset Europarl (20/25), use infinitivo impessoal e mostre a tabela antes/depois:
+<seu texto aqui>
+```
+
 ## Linter determinístico
 
-O script `scripts/ste-lint-pt-br.py` usa apenas a biblioteca padrão do Python (3.10+).
+O script `scripts/ste-lint-pt-br.py` usa apenas a biblioteca padrão do Python (3.10+). Execute `--help` para listar todas as flags e `--list-rules` para ver os 19 IDs de regras.
 
 ```bash
+python3 scripts/ste-lint-pt-br.py --help
 python3 scripts/ste-lint-pt-br.py --selftest
 python3 scripts/ste-lint-pt-br.py --list-rules
 python3 scripts/ste-lint-pt-br.py arquivo.md
@@ -81,6 +101,20 @@ python3 scripts/ste-lint-pt-br.py --preset europarl --kind instruction manual.md
 python3 scripts/ste-lint-pt-br.py --mode flavored README.pt-BR.md
 printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | python3 scripts/ste-lint-pt-br.py --json
 ```
+
+### Flags da CLI
+
+| Flag | Valores / padrão | Função |
+|---|---|---|
+| `--mode` | `strict` (padrão), `flavored` | Em `strict`, `synonym-rotation` falha. Em `flavored`, vira aviso (`advisory`). |
+| `--preset` | `default` (padrão), `europarl` | `default`: 22/27 palavras. `europarl`: 20/25 palavras (razão Europarl v7 0,999). |
+| `--kind` | `description` (padrão), `instruction` | Escolhe o limite de descrição ou de instrução do preset ativo. |
+| `--max-words N` | inteiro ≥ 1 | Sobrescreve diretamente o limite máximo de palavras por frase. |
+| `--baseline N` | inteiro ≥ 0 (padrão `0`) | Tolera até `N` violações obrigatórias (`hard`) antes de sair com código `1`. |
+| `--disable r1,r2` | IDs separados por vírgula | Silencia regras específicas (consulte IDs em `--list-rules`). |
+| `--json` | flag | Emite JSON estruturado (`violations`, `hard_count`, `advisory_count`, `per_100_words`). |
+| `--list-rules` | flag | Lista todas as 19 regras com nível (`hard`/`advisory`) e descrição. |
+| `--selftest` | flag | Executa a suíte embutida de autotestes. |
 
 | Nível | Regras |
 |---|---|
