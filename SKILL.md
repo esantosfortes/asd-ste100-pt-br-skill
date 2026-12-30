@@ -58,7 +58,7 @@ O usuário pode combinar opções livremente no pedido:
 
 As categorias de regras seguem a ASD-STE100 Issue 9 (janeiro de 2025): 53 regras em 9 seções e um dicionário inglês de cerca de 900 palavras aprovadas. Este repositório **não** reproduz o dicionário oficial da ASD, porque a ASD proíbe redistribuição sem autorização escrita e o dicionário cobre apenas inglês. Em vez de dicionário fechado, este skill aplica o princípio central: escolha a palavra comum mais clara em pt-BR. Repita essa mesma palavra para o mesmo conceito.
 
-Veja a derivação completa e as fontes em `references/regras-de-escrita.md`.
+Para fontes e derivação histórica (apenas sob consulta), veja `references/regras-de-escrita.md`.
 
 ## Regras de reescrita
 
@@ -136,19 +136,20 @@ Antes de reescrever, procure estes oito padrões mecânicos:
 
 ## Processo
 
+**Execução enxuta (1 turno por padrão):** todas as regras de reescrita já constam neste arquivo. Em uma reescrita comum, responda diretamente sem ler `references/`, `examples/` nem o código de `scripts/ste-lint-pt-br.py`.
+
 1. Escolha o modo (`strict` ou `flavored`) e o preset de tamanho (`default` 22/27 ou `europarl` 20/25).
 2. Leia o texto inteiro uma vez para entender o sentido completo antes de alterar qualquer palavra.
-3. Percorra o texto frase por frase e identifique todas as violações. Para uma primeira triagem mecânica, execute:
-   `python3 <diretorio-do-skill>/scripts/ste-lint-pt-br.py` (aceita arquivos ou `stdin`, `--mode strict|flavored`, `--preset default|europarl`, `--kind description|instruction`, `--max-words N`, `--json`, `--baseline N`, `--disable regra1,regra2`).
-   O linter nunca sinaliza hedges. Ele não mede ambiguidade semântica, não decide o ator oculto na voz passiva e não verifica se a reescrita preservou o sentido — faça essas checagens manualmente.
+3. Percorra o texto frase por frase e identifique todas as violações usando as tabelas e a lista de verificação acima.
 4. Reescreva cada frase sinalizada mantendo o sentido original exato.
    - **Verifique a modalidade antes de finalizar.** Conte as afirmações incertas da origem e mantenha um hedge para cada afirmação incerta ao dividir frases.
    - **Nunca invente fatos.** Não adicione causa, frequência, ator ou restrição ausente no original.
    - **Se o original não cita o ator**, não invente um ator — mantenha a voz passiva e sinalize se necessário.
    - **Se encurtar remover precisão obrigatória** (condição de segurança, exceção, número ou escopo), mantenha a formulação mais longa e registre em `Mantido como está:`.
    - Preserve concordância de gênero e número em pt-BR após cada edição.
-5. Produza a saída no formato abaixo.
-6. Se o texto já estiver conforme as regras, informe isso diretamente e não force alterações.
+5. **Linter opcional:** execute `python3 <diretorio-do-skill>/scripts/ste-lint-pt-br.py` apenas sob pedido do usuário ou em arquivos longos (acima de 500 palavras). Valide somente o rascunho final em uma única chamada. Não pré-valide o texto bruto e não leia o código-fonte do script.
+   O linter nunca sinaliza hedges e não verifica preservação de sentido nem ator oculto na voz passiva — faça essas checagens manualmente.
+6. Produza a saída no formato abaixo. Se o texto já estiver conforme as regras, informe isso diretamente e não force alterações.
 
 ## Formato de saída
 
@@ -191,6 +192,8 @@ Logo abaixo da tabela, inclua uma linha `Mantido como está:` caso algum trecho 
 - Não encurta além da clareza: o objetivo é eliminar ambiguidade, não cortar palavras a qualquer custo.
 
 ## Arquivos adicionais
+
+Consulte estes arquivos apenas quando o usuário pedir fontes, exemplos extras ou manutenção do skill — não os leia em reescritas comuns.
 
 - `references/regras-de-escrita.md` — mapeamento completo da ASD-STE100 para pt-BR, derivação dos presets (incluindo Europarl v7), lista de hedges e fontes.
 - `examples/antes-depois.md` — exemplos comentados de regras e de saídas reais de agentes em pt-BR.
