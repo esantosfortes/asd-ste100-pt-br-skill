@@ -1,0 +1,23 @@
+{
+  "name": "asd-ste100-pt-br",
+  "version": "0.1.0",
+  "description": "Rewrite dense or ambiguous Brazilian Portuguese so an AI agent or reader cannot misread it. Unofficial adaptation of ASD-STE100 principles.",
+  "author": {
+    "name": "Elias Santos Fortes"
+  },
+  "homepage": "https://github.com/esantosfortes/asd-ste100-pt-br-skill",
+  "repository": "https://github.com/esantosfortes/asd-ste100-pt-br-skill",
+  "license": "MIT",
+  "keywords": [
+    "portuguese",
+    "pt-br",
+    "brazilian-portuguese",
+    "ste100",
+    "asd-ste100",
+    "simplified-technical-english",
+    "controlled-language",
+    "linguagem-simples",
+    "plain-language",
+    "technical-writing"
+  ]
+}

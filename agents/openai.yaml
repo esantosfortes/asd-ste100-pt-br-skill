@@ -1,0 +1,3 @@
+interface:
+  display_name: "Português Técnico Simplificado (pt-BR)"
+  short_description: "Reescreve instruções, erros, descrições de ferramentas e prompts em português brasileiro sem ambiguidade"
