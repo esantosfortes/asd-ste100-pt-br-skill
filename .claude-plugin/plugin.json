@@ -1,7 +1,7 @@
 {
   "name": "asd-ste100-pt-br",
   "description": "Rewrite ambiguous Brazilian Portuguese into Simplified Technical Portuguese based on ASD-STE100 principles",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Elias Santos Fortes"
   },

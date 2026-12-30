@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-30
+
+### Added
+
+- Documented natural-language prompt options (mode, sentence-length preset, instruction verb form, output format, and optional linter pass) with a combined `/asd-ste100-pt-br` example in `README.md`, `README.pt-BR.md`, and `SKILL.md`.
+- Added the full `scripts/ste-lint-pt-br.py` CLI flags table and `--help` reference to `README.md` and `README.pt-BR.md`.
+
+### Changed
+
+- Optimized `SKILL.md` for faster single-turn rewrites by making it explicitly self-contained (skipping unnecessary reads of `references/`, `examples/`, and linter source code during standard rewrites).
+- Scoped `scripts/ste-lint-pt-br.py` during agent rewrites to a single post-draft pass when explicitly requested or for long documents (> 500 words).
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
@@ -15,3 +27,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Stdlib-only Python linter (`scripts/ste-lint-pt-br.py`) covering 19 pt-BR rules (10 hard, 9 advisory), `--mode strict|flavored`, `--preset default|europarl`, `--kind description|instruction`, `--max-words`, `--baseline`, `--disable`, `--json`, `--list-rules`, `--selftest`, and `<!-- ste-lint: off/on -->` markers.
 - Multi-platform packaging: `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `agents/openai.yaml`, `INTEGRATION.md`, and `.github/workflows/ci.yml`.
 - Regression fixtures (`tests/test-01-dirty.md`, `tests/test-02-clean.md`) and Python `unittest` suite (`tests/test_linter.py`).
+
+[0.1.1]: https://github.com/esantosfortes/asd-ste100-pt-br-skill/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "asd-ste100-pt-br",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rewrite dense or ambiguous Brazilian Portuguese so an AI agent or reader cannot misread it. Unofficial adaptation of ASD-STE100 principles.",
   "author": {
     "name": "Elias Santos Fortes"
