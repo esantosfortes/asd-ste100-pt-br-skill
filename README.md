@@ -3,7 +3,8 @@
 # asd-ste100-pt-br-skill — Simplified Technical Portuguese (pt-BR) for Agent Output
 
 [![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
-[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
+[![Release](https://img.shields.io/github/v/release/esantosfortes/asd-ste100-pt-br-skill)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An Agent Skill for Claude Code, Cursor, OpenAI/Codex, and compatible tools that rewrites dense, bureaucratic, or ambiguous **Brazilian Portuguese (pt-BR)** into short, active, single-meaning technical Portuguese. It adapts the principles of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) for AI agents, tool descriptions, error messages, inter-agent prompts, and technical documentation.

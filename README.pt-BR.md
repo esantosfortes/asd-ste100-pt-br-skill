@@ -3,7 +3,8 @@
 # asd-ste100-pt-br-skill — Português Técnico Simplificado (pt-BR) para Agentes
 
 [![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
-[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
+[![Release](https://img.shields.io/github/v/release/esantosfortes/asd-ste100-pt-br-skill)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Skill de agente para Claude Code, Cursor, OpenAI/Codex e ferramentas compatíveis. Este skill reescreve textos densos, burocráticos ou ambíguos em **português brasileiro (pt-BR)** para frases curtas, ativas e com um único significado. O projeto adapta os princípios da norma [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) para descrições de ferramentas, mensagens de erro, instruções entre agentes, prompts de sistema e documentação técnica.
