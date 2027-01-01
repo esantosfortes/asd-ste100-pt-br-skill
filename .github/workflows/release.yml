@@ -1,0 +1,43 @@
+name: Release Skill ZIP
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach the ZIP for (e.g. v0.1.1)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  skill-zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build skill bundle
+        run: |
+          mkdir -p dist/asd-ste100-pt-br
+          cp -R SKILL.md LICENSE references examples scripts dist/asd-ste100-pt-br/
+      - name: Validate with skills-ref
+        run: |
+          pip install --quiet "git+https://github.com/agentskills/agentskills#subdirectory=skills-ref"
+          skills-ref validate dist/asd-ste100-pt-br
+      - name: Package ZIP
+        working-directory: dist
+        run: |
+          zip -r -X asd-ste100-pt-br.zip asd-ste100-pt-br
+          unzip -l asd-ste100-pt-br.zip
+      - name: Upload ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/asd-ste100-pt-br.zip --clobber

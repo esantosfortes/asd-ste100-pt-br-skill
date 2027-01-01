@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added `--compare ORIGINAL REWRITE [--check-additions]` rewrite-fidelity check to `scripts/ste-lint-pt-br.py` (numbers, code spans/CLI flags, URLs, quotes, numeric bounds, threshold-direction flips, hedges, conditions, and negations).
+- Added `.github/workflows/release.yml` (validates with `skills-ref` and attaches `asd-ste100-pt-br.zip` to GitHub Releases), `.claude-plugin/marketplace.json`, and `.github/ISSUE_TEMPLATE/false-positive.yml`.
+- Added CI/skills.sh/MIT badges, reasoning-effort performance tip, Claude Desktop ZIP install steps, and cross-links across the three-repo `pt-BR` writing suite in `README.md` and `README.pt-BR.md`.
+
+### Changed
+
+- Hardened `.github/workflows/ci.yml` with explicit least-privilege `permissions` and `concurrency` cancellation.
+
 ## [0.1.1] - 2026-12-30
 
 ### Added

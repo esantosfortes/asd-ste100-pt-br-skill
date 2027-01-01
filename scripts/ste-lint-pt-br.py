@@ -12,6 +12,7 @@ Uso:
     python3 scripts/ste-lint-pt-br.py --mode flavored README.pt-BR.md
     python3 scripts/ste-lint-pt-br.py --json --baseline 2 ARQUIVO.md
     python3 scripts/ste-lint-pt-br.py --disable passive-voice,deveria-modal ARQUIVO.md
+    python3 scripts/ste-lint-pt-br.py --compare ORIGINAL.md REESCRITA.md [--check-additions]
     python3 scripts/ste-lint-pt-br.py --list-rules
     python3 scripts/ste-lint-pt-br.py --selftest
 
@@ -28,6 +29,7 @@ Usa apenas a biblioteca padrão do Python (3.10+).
 """
 
 import argparse
+from collections import Counter
 import json
 import re
 import sys
@@ -410,6 +412,18 @@ STRUCTURAL_RULE_IDS = {
     "mixed-instruction-form",
 }
 ALL_RULE_IDS = {r[0] for r in RULES} | STRUCTURAL_RULE_IDS
+FIDELITY_RULE_IDS = {
+    "fidelity-number",
+    "fidelity-code",
+    "fidelity-url",
+    "fidelity-quote",
+    "fidelity-bound",
+    "fidelity-direction",
+    "fidelity-certainty",
+    "fidelity-condition",
+    "fidelity-negation",
+}
+VALID_DISABLE_IDS = ALL_RULE_IDS | FIDELITY_RULE_IDS
 
 RULE_DESCRIPTIONS = {
     r[0]: (r[1], r[3]) for r in RULES
@@ -879,7 +893,148 @@ def selftest():
     assert any(f["rule"] == "synonym-rotation" and f["level"] == HARD for f in strict_hits)
     assert any(f["rule"] == "synonym-rotation" and f["level"] == ADVISORY for f in flav_hits)
 
+    # 6. Modo --compare detecta perda de limites, inversão de direção, hedges, código e adições.
+    c_orig = "Reenvie no máximo 3 vezes com `--strict` se a API falhar. A fila pode atrasar."
+    c_bad = "Reenvie 3 vezes. A fila atrasou."
+    c_rules = {f["rule"] for f in compare_texts(c_orig, c_bad)}
+    assert {"fidelity-bound", "fidelity-code", "fidelity-condition", "fidelity-certainty"} <= c_rules, c_rules
+
+    flip_rules = {f["rule"] for f in compare_texts("Envie no máximo 3 lotes (p < 0.05).", "Envie pelo menos 3 lotes (p > 0.05).")}
+    assert "fidelity-direction" in flip_rules, flip_rules
+
+    # Passiva sintética ('tenta-se') não conta como condicional 'se'.
+    assert compare_texts("Tenta-se reenviar no máximo 3 vezes.", "O serviço tenta reenviar no máximo 3 vezes.") == []
+
+    add_rules = {f["rule"] for f in compare_texts("O serviço responde rápido.", "O serviço responde em 40 ms.", check_additions=True)}
+    assert "fidelity-number" in add_rules, add_rules
+
     print("selftest: OK (todas as verificações passaram)")
+
+
+# --- Modo --compare (verificação mecânica de fidelidade entre original e reescrita) ---
+
+_CMP_NUM_RE = re.compile(r"(?<![A-Za-zÀ-ÖØ-öø-ÿ_])\d+(?:[.,]\d+)?%?(?:\s*(?:ms|s|min|h|KB|MB|GB|TB|Hz))?\b")
+_CMP_FLAG_RE = re.compile(r"(?<!\w)--[a-z][a-z0-9-]+")
+_CMP_QUOTE_RE = re.compile(r'"([^"\n]{2,})"|«([^»\n]{2,})»')
+_CMP_UPPER_BOUND_RE = re.compile(
+    r"(?:\b(?:no\s+máximo|em\s+até|até|abaixo\s+de|menos\s+de|inferior\s+a)\s+(?:a\s+|o\s+)?\d|[≤<]\s*\d)",
+    I,
+)
+_CMP_LOWER_BOUND_RE = re.compile(
+    r"(?:\b(?:pelo\s+menos|ao\s+menos|no\s+mínimo|acima\s+de|mais\s+de|superior\s+a|a\s+partir\s+de)\s+(?:a\s+|o\s+)?\d|[≥>]\s*\d)",
+    I,
+)
+_CMP_EXACT_BOUND_RE = re.compile(r"\b(?:apenas|somente|exatamente)\s+\d", I)
+_CMP_CERTAINTY_RE = re.compile(
+    r"\b(?:pode|podem|poderia|poderiam|talvez|possivelmente|provavelmente|"
+    r"aparentemente|em\s+geral|às\s+vezes|parece|parecem|tenta|tentam|"
+    r"cerca\s+de|aproximadamente|provável|possível)\b",
+    I,
+)
+_CMP_CONDITION_RE = re.compile(
+    r"(?<!-)\b(?:se|caso|salvo|exceto|a\s+menos\s+que|antes\s+de|após|depois\s+de|enquanto|quando|senão|caso\s+contrário)\b",
+    I,
+)
+_CMP_NEGATION_RE = re.compile(r"\b(?:não|nunca|jamais|nenhum|nenhuma|sem)\b", I)
+
+
+def _extract_compare_tokens(text):
+    urls = Counter(u.rstrip(".,;:!?") for u in URL.findall(text))
+    no_urls = URL.sub(" ", text)
+    code_spans = Counter(m.group(0) for m in INLINE_CODE.finditer(no_urls))
+    cli_flags = Counter(_CMP_FLAG_RE.findall(no_urls))
+    plain = INLINE_CODE.sub(" ", no_urls)
+    quotes = Counter((m.group(1) or m.group(2)).strip() for m in _CMP_QUOTE_RE.finditer(plain))
+    numbers = Counter(re.sub(r"\s+", " ", n.strip().lower()) for n in _CMP_NUM_RE.findall(plain))
+    upper = Counter(m.group(0).lower() for m in _CMP_UPPER_BOUND_RE.finditer(plain))
+    lower = Counter(m.group(0).lower() for m in _CMP_LOWER_BOUND_RE.finditer(plain))
+    exact = Counter(m.group(0).lower() for m in _CMP_EXACT_BOUND_RE.finditer(plain))
+    certainty = Counter(m.group(0).lower() for m in _CMP_CERTAINTY_RE.finditer(plain))
+    conditions = Counter(m.group(0).lower() for m in _CMP_CONDITION_RE.finditer(plain))
+    negations = Counter(m.group(0).lower() for m in _CMP_NEGATION_RE.finditer(plain))
+    return {
+        "fidelity-url": urls,
+        "fidelity-code": code_spans + cli_flags,
+        "fidelity-quote": quotes,
+        "fidelity-number": numbers,
+        "fidelity-bound": upper + lower + exact,
+        "_upper": upper,
+        "_lower": lower,
+        "fidelity-certainty": certainty,
+        "fidelity-condition": conditions,
+        "fidelity-negation": negations,
+    }
+
+
+def compare_texts(original, rewrite, label="<compare>", check_additions=False, disabled=frozenset()):
+    orig_tok = _extract_compare_tokens(original)
+    new_tok = _extract_compare_tokens(rewrite)
+    findings = []
+
+    for key in ("fidelity-url", "fidelity-code", "fidelity-quote", "fidelity-number"):
+        for tok, count in sorted((orig_tok[key] - new_tok[key]).items()):
+            findings.append(
+                _finding(
+                    label,
+                    0,
+                    0,
+                    key,
+                    HARD,
+                    f"Possível perda na reescrita ({count}x presente no original, ausente na reescrita).",
+                    tok,
+                )
+            )
+        if check_additions:
+            for tok, count in sorted((new_tok[key] - orig_tok[key]).items()):
+                findings.append(
+                    _finding(
+                        label,
+                        0,
+                        0,
+                        key,
+                        HARD,
+                        f"Possível adição não presente no original ({count}x novo na reescrita).",
+                        tok,
+                    )
+                )
+
+    orig_up, new_up = sum(orig_tok["_upper"].values()), sum(new_tok["_upper"].values())
+    orig_lo, new_lo = sum(orig_tok["_lower"].values()), sum(new_tok["_lower"].values())
+    if (orig_up > new_up and new_lo > orig_lo) or (orig_lo > new_lo and new_up > orig_up):
+        findings.append(
+            _finding(
+                label,
+                0,
+                0,
+                "fidelity-direction",
+                HARD,
+                f"Direção de limite possivelmente invertida (superior {orig_up}->{new_up}, inferior {orig_lo}->{new_lo}).",
+                ", ".join(sorted((orig_tok["_upper"] + orig_tok["_lower"]).keys())[:5]),
+            )
+        )
+
+    bucket_msgs = {
+        "fidelity-bound": "Contagem de limites numéricos diminuiu (ex.: 'no máximo', 'pelo menos', 'em até', '≤'). Confira se algum limite virou valor exato.",
+        "fidelity-certainty": "Contagem de hedges/incerteza diminuiu (ex.: 'pode', 'talvez', 'provavelmente'). Confira se hipótese virou afirmação certa.",
+        "fidelity-condition": "Contagem de condições/exceções diminuiu (ex.: 'se', 'caso', 'salvo', 'antes de'). Confira se alguma condição sumiu.",
+        "fidelity-negation": "Contagem de negações diminuiu (ex.: 'não', 'nunca', 'sem'). Confira se o sentido inverteu.",
+    }
+    for key, msg in bucket_msgs.items():
+        o_sum, n_sum = sum(orig_tok[key].values()), sum(new_tok[key].values())
+        if n_sum < o_sum:
+            findings.append(
+                _finding(
+                    label,
+                    0,
+                    0,
+                    key,
+                    HARD,
+                    f"{msg} (original={o_sum}, reescrita={n_sum}).",
+                    ", ".join(sorted(orig_tok[key].keys())[:5]),
+                )
+            )
+
+    return [f for f in findings if f["rule"] not in disabled]
 
 
 def _build_parser():
@@ -923,6 +1078,17 @@ def _build_parser():
         default="",
         help="Lista de IDs de regras separadas por vírgula para silenciar.",
     )
+    parser.add_argument(
+        "--compare",
+        nargs=2,
+        metavar=("ORIGINAL", "REESCRITA"),
+        help="Compara original e reescrita para detectar perda de números, códigos, URLs, citações, limites, inversão de direção, hedges, condições e negações.",
+    )
+    parser.add_argument(
+        "--check-additions",
+        action="store_true",
+        help="Usado com --compare: também sinaliza novos números, códigos, URLs ou citações na reescrita.",
+    )
     parser.add_argument("--json", action="store_true", help="Emite saída estruturada em JSON.")
     parser.add_argument("--list-rules", action="store_true", help="Lista todas as regras e sai.")
     parser.add_argument("--selftest", action="store_true", help="Executa os autotestes embutidos e sai.")
@@ -953,7 +1119,7 @@ def main(argv=None):
         return 2
 
     disabled = frozenset(r.strip() for r in args.disable.split(",") if r.strip())
-    unknown = disabled - ALL_RULE_IDS
+    unknown = disabled - VALID_DISABLE_IDS
     if unknown:
         print(f"Erro: regra(s) desconhecida(s): {', '.join(sorted(unknown))}", file=sys.stderr)
         return 2
@@ -962,7 +1128,24 @@ def main(argv=None):
     all_findings = []
     total_words = 0
 
-    if args.files:
+    if args.compare:
+        try:
+            with open(args.compare[0], "r", encoding="utf-8") as fh:
+                orig_txt = fh.read()
+            with open(args.compare[1], "r", encoding="utf-8") as fh:
+                new_txt = fh.read()
+        except OSError as exc:
+            print(f"Erro ao ler arquivo para --compare: {exc}", file=sys.stderr)
+            return 2
+        all_findings = compare_texts(
+            orig_txt,
+            new_txt,
+            label=f"{args.compare[0]} -> {args.compare[1]}",
+            check_additions=args.check_additions,
+            disabled=disabled,
+        )
+        total_words = count_words(new_txt)
+    elif args.files:
         for path in args.files:
             try:
                 with open(path, "r", encoding="utf-8") as fh:

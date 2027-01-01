@@ -2,6 +2,10 @@
 
 # asd-ste100-pt-br-skill — Português Técnico Simplificado (pt-BR) para Agentes
 
+[![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
+[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Skill de agente para Claude Code, Cursor, OpenAI/Codex e ferramentas compatíveis. Este skill reescreve textos densos, burocráticos ou ambíguos em **português brasileiro (pt-BR)** para frases curtas, ativas e com um único significado. O projeto adapta os princípios da norma [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) para descrições de ferramentas, mensagens de erro, instruções entre agentes, prompts de sistema e documentação técnica.
 
 > **Aviso importante:** a norma ASD-STE100 define **apenas inglês**. Não existe versão oficial da ASD em português. Todas as regras deste repositório são uma adaptação comunitária para o português brasileiro. O dicionário oficial de ~900 palavras da ASD não aparece neste projeto.
@@ -88,6 +92,8 @@ Exemplo combinando várias opções:
 <seu texto aqui>
 ```
 
+> **Dica de velocidade:** ao usar modelos com raciocínio estendido, ajuste o esforço para **`low` ou `medium`**. Reescritas em linguagem controlada rodam em 1 turno (~5 a 15 segundos) em vez de gastar minutos em pensamento profundo.
+
 ## Linter determinístico
 
 O script `scripts/ste-lint-pt-br.py` usa apenas a biblioteca padrão do Python (3.10+). Execute `--help` para listar todas as flags e `--list-rules` para ver os 19 IDs de regras.
@@ -99,6 +105,7 @@ python3 scripts/ste-lint-pt-br.py --list-rules
 python3 scripts/ste-lint-pt-br.py arquivo.md
 python3 scripts/ste-lint-pt-br.py --preset europarl --kind instruction manual.md
 python3 scripts/ste-lint-pt-br.py --mode flavored README.pt-BR.md
+python3 scripts/ste-lint-pt-br.py --compare original.md reescrita.md --check-additions
 printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | python3 scripts/ste-lint-pt-br.py --json
 ```
 
@@ -112,6 +119,8 @@ printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | pyt
 | `--max-words N` | inteiro ≥ 1 | Sobrescreve diretamente o limite máximo de palavras por frase. |
 | `--baseline N` | inteiro ≥ 0 (padrão `0`) | Tolera até `N` violações obrigatórias (`hard`) antes de sair com código `1`. |
 | `--disable r1,r2` | IDs separados por vírgula | Silencia regras específicas (consulte IDs em `--list-rules`). |
+| `--compare A B` | dois arquivos | Compara original `A` com reescrita `B` quanto a números, códigos, URLs, citações, limites numéricos, inversão de direção (`no máximo` vs `pelo menos`), hedges, condições e negações. |
+| `--check-additions` | flag (com `--compare`) | Sinaliza também novos números, códigos, URLs ou citações adicionados em `B`. |
 | `--json` | flag | Emite JSON estruturado (`violations`, `hard_count`, `advisory_count`, `per_100_words`). |
 | `--list-rules` | flag | Lista todas as 19 regras com nível (`hard`/`advisory`) e descrição. |
 | `--selftest` | flag | Executa a suíte embutida de autotestes. |
@@ -155,9 +164,28 @@ Ou clone em `"$HOME/.cursor/skills/asd-ste100-pt-br"`. O repositório inclui `.c
 
 O repositório segue o padrão aberto [Agent Skills](https://agentskills.io) (`SKILL.md`) e traz `agents/openai.yaml`. Copie o diretório para `"$HOME/.agents/skills/asd-ste100-pt-br"` ou para `.agents/skills/` do seu projeto.
 
+### Plugin Marketplace do Claude Code
+
+```text
+/plugin marketplace add esantosfortes/asd-ste100-pt-br-skill
+/plugin install asd-ste100-pt-br@asd-ste100-pt-br
+```
+
+### Claude.ai e Claude Desktop (ZIP)
+
+Baixe `asd-ste100-pt-br.zip` na [última release](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest) e envie em **Settings → Capabilities → Skills**.
+
 ### Uso global em todas as sessões (opcional)
 
 Para aplicar o núcleo do estilo automaticamente em qualquer projeto, copie o bloco pronto de [`INTEGRATION.md`](INTEGRATION.md) para seu `CLAUDE.md`, `AGENTS.md` ou `.github/copilot-instructions.md`.
+
+## Outros skills de escrita em pt-BR (qual usar?)
+
+| Skill | Quando usar |
+|---|---|
+| **asd-ste100-pt-br-skill** *(este repositório)* | Linguagem controlada rigorosa para agentes de IA, descrições de ferramentas, mensagens de erro e procedimentos |
+| [ste80-humanizer-pt-br](https://github.com/esantosfortes/ste80-humanizer-pt-br) | Dois passos (des-IA e 80% STE) para blogs técnicos, documentação, runbooks e explicações |
+| [avoid-ai-writing-pt-br](https://github.com/esantosfortes/avoid-ai-writing-pt-br) | Auditoria e reescrita multirregistro para LinkedIn BR, e-mails, WhatsApp, propostas comerciais e textos acadêmicos (ABNT/CNPq) |
 
 ## Créditos e licença
 

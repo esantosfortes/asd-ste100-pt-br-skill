@@ -4,6 +4,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -140,6 +141,34 @@ class TestPresetsModesAndCLI(unittest.TestCase):
         self.assertEqual(ste_lint.lint(clean)[0], [])
         dirty_rules = [f["rule"] for f in ste_lint.lint(dirty)[0] if f["rule"] == "portugles-slang"]
         self.assertEqual(len(dirty_rules), 3)
+
+    def test_compare_cli_detects_losses_direction_flip_and_additions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = Path(tmp) / "orig.md"
+            b = Path(tmp) / "bad.md"
+            c = Path(tmp) / "good.md"
+            a.write_text(
+                "Tente no máximo 3 vezes com `--strict` se a API falhar (p < 0.05). Talvez o cache expire.\n",
+                encoding="utf-8",
+            )
+            b.write_text(
+                "Tente pelo menos 3 vezes em 40 ms (p > 0.05). O cache expirou.\n",
+                encoding="utf-8",
+            )
+            c.write_text(
+                "Se a API falhar (p < 0.05), tente no máximo 3 vezes com `--strict`. Talvez o cache expire.\n",
+                encoding="utf-8",
+            )
+            res_bad = run_cli("--compare", str(a), str(b), "--check-additions", "--json")
+            self.assertEqual(res_bad.returncode, 1)
+            rules = {v["rule"] for v in json.loads(res_bad.stdout)["violations"]}
+            self.assertTrue(
+                {"fidelity-direction", "fidelity-code", "fidelity-condition", "fidelity-certainty", "fidelity-number"}
+                <= rules,
+                rules,
+            )
+            res_good = run_cli("--compare", str(a), str(c), "--check-additions")
+            self.assertEqual(res_good.returncode, 0, res_good.stdout)
 
     def test_self_lint_portuguese_docs_pass_in_flavored_mode(self):
         docs = [

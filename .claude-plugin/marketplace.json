@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "asd-ste100-pt-br",
+  "owner": {
+    "name": "Elias Santos Fortes",
+    "url": "https://github.com/esantosfortes"
+  },
+  "description": "Simplified Technical Portuguese (pt-BR) for AI agent output, adapted from ASD-STE100 principles.",
+  "plugins": [
+    {
+      "name": "asd-ste100-pt-br",
+      "source": "./",
+      "description": "Rewrite ambiguous Brazilian Portuguese into Simplified Technical Portuguese based on ASD-STE100 principles.",
+      "license": "MIT",
+      "keywords": [
+        "portuguese",
+        "pt-br",
+        "brazilian-portuguese",
+        "asd-ste100",
+        "ste100",
+        "simplified-technical-english",
+        "controlled-language",
+        "linguagem-simples",
+        "plain-language",
+        "agent-skills"
+      ]
+    }
+  ]
+}

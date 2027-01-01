@@ -2,6 +2,10 @@
 
 # asd-ste100-pt-br-skill — Simplified Technical Portuguese (pt-BR) for Agent Output
 
+[![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
+[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 An Agent Skill for Claude Code, Cursor, OpenAI/Codex, and compatible tools that rewrites dense, bureaucratic, or ambiguous **Brazilian Portuguese (pt-BR)** into short, active, single-meaning technical Portuguese. It adapts the principles of [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) for AI agents, tool descriptions, error messages, inter-agent prompts, and technical documentation.
 
 > **Disclaimer:** ASD-STE100 defines **English only**. No official Portuguese ASD-STE100 standard exists. Every Brazilian Portuguese rule in this repository is an unofficial adaptation of controlled-language principles, not an official ASD specification. This repository does **not** reproduce ASD's ~900-word English dictionary.
@@ -80,6 +84,8 @@ Example combining multiple options:
 <seu texto aqui>
 ```
 
+> **Performance tip:** When using reasoning/thinking models, set reasoning effort to **`low` or `medium`**. Controlled-language rewrites run in a single turn (~5–15s) instead of spending minutes in deep thinking.
+
 ## The Linter
 
 `scripts/ste-lint-pt-br.py` uses only the Python standard library (Python 3.10+). Run `--help` for CLI flags and `--list-rules` for all 19 rule IDs.
@@ -91,6 +97,7 @@ python3 scripts/ste-lint-pt-br.py --list-rules
 python3 scripts/ste-lint-pt-br.py arquivo.md
 python3 scripts/ste-lint-pt-br.py --preset europarl --kind instruction manual.md
 python3 scripts/ste-lint-pt-br.py --mode flavored README.pt-BR.md
+python3 scripts/ste-lint-pt-br.py --compare original.md reescrita.md --check-additions
 printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | python3 scripts/ste-lint-pt-br.py --json
 ```
 
@@ -104,6 +111,8 @@ printf '%s\n' 'Realize a verificação; o robô vai estar enviando o log.' | pyt
 | `--max-words N` | integer ≥ 1 | Overrides the sentence word limit directly. |
 | `--baseline N` | integer ≥ 0 (default `0`) | Tolerates up to `N` hard violations before exiting with code `1`. |
 | `--disable r1,r2` | comma-separated rule IDs | Silences named rules (list IDs with `--list-rules`). |
+| `--compare A B` | two file paths | Compares original `A` vs. rewrite `B` for dropped numbers, code, URLs, quotes, numeric bounds, threshold-direction flips (`no máximo` ↔ `pelo menos`, `<` ↔ `>`), hedges, conditions, and negations. |
+| `--check-additions` | flag (with `--compare`) | Also flags new numbers, code spans, URLs, or quotes introduced in `B`. |
 | `--json` | flag | Prints structured JSON (`violations`, `hard_count`, `advisory_count`, `per_100_words`). |
 | `--list-rules` | flag | Prints all 19 rules with `[hard]` / `[advisory]` tags and descriptions. |
 | `--selftest` | flag | Runs the built-in self-test suite. |
@@ -148,9 +157,28 @@ Or clone into `"$HOME/.cursor/skills/asd-ste100-pt-br"`. The repository includes
 
 The repository follows the open [Agent Skills](https://agentskills.io) format (`SKILL.md`) and includes `agents/openai.yaml`. Copy the folder into `"$HOME/.agents/skills/asd-ste100-pt-br"` (or your project's `.agents/skills/`).
 
+### Claude Code Plugin Marketplace
+
+```text
+/plugin marketplace add esantosfortes/asd-ste100-pt-br-skill
+/plugin install asd-ste100-pt-br@asd-ste100-pt-br
+```
+
+### Claude.ai & Claude Desktop (ZIP)
+
+Download `asd-ste100-pt-br.zip` from the [latest release](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest) and upload it under **Settings → Capabilities → Skills**.
+
 ### Optional Global Style Block
 
 To apply the core pt-BR simplified style by default across all sessions, see [`INTEGRATION.md`](INTEGRATION.md) for a copy-paste snippet for `CLAUDE.md`, `AGENTS.md`, or `.github/copilot-instructions.md`.
+
+## Related pt-BR Writing Skills
+
+| Skill | Best for |
+|---|---|
+| **asd-ste100-pt-br-skill** *(this repo)* | Strict controlled-language rewrites for AI agents, tool descriptions, error messages, and operational procedures |
+| [ste80-humanizer-pt-br](https://github.com/esantosfortes/ste80-humanizer-pt-br) | Two-pass de-AI + 80% STE for technical blogs, docs, runbooks, and explanations |
+| [avoid-ai-writing-pt-br](https://github.com/esantosfortes/avoid-ai-writing-pt-br) | Multi-register prose auditing & rewriting for LinkedIn BR, emails, WhatsApp, commercial proposals, and ABNT/CNPq academic writing |
 
 ## Attribution and License
 
