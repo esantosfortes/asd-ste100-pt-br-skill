@@ -3,7 +3,7 @@ name: asd-ste100-pt-br
 description: "Reescreve português brasileiro denso, burocrático ou ambíguo em Português Técnico Simplificado (pt-BR), adaptado dos princípios da norma ASD-STE100. Use quando o texto precisa ser lido sem um humano para tirar dúvidas — descrições de ferramentas, mensagens de erro, instruções entre agentes, prompts de sistema, procedimentos e documentação técnica. Gatilhos: STE em português, português técnico simplificado, simplifique este texto, reescreva sem ambiguidade, remova burocratês, simplify this Portuguese, ASD-STE100 pt-BR. Não use para texto literário ou publicitário."
 license: MIT
 metadata:
-  version: 0.1.1
+  version: 0.2.0
 ---
 
 # Português Técnico Simplificado (adaptado de ASD-STE100)
