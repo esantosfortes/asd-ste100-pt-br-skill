@@ -35,6 +35,5 @@ jobs:
           python3 scripts/ste-lint-pt-br.py --mode flavored
           SKILL.md
           README.pt-BR.md
-          INTEGRATION.md
           references/regras-de-escrita.md
           examples/antes-depois.md

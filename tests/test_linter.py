@@ -174,7 +174,6 @@ class TestPresetsModesAndCLI(unittest.TestCase):
         docs = [
             "SKILL.md",
             "README.pt-BR.md",
-            "INTEGRATION.md",
             "references/regras-de-escrita.md",
             "examples/antes-depois.md",
         ]

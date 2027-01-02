@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Resolved Snyk `E004` finding by removing instructions in `SKILL.md` that discouraged inspecting the bundled linter source code while preserving single-turn execution for standard rewrites.
+- Resolved Snyk `W013` finding by removing `INTEGRATION.md` (which instructed modifying global `CLAUDE.md`/`AGENTS.md` files) and replacing `--clobber` in `.github/workflows/release.yml` with a non-destructive upload check.
+
+### Added
+
+- Added the live `skills.sh` install badge to `README.md` and `README.pt-BR.md`.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added

@@ -20,7 +20,7 @@ python3 scripts/ste-lint-pt-br.py --selftest
 python3 -m unittest discover -s tests -v
 python3 scripts/ste-lint-pt-br.py --mode strict tests/test-02-clean.md
 python3 scripts/ste-lint-pt-br.py --mode flavored \
-  SKILL.md README.pt-BR.md INTEGRATION.md references/regras-de-escrita.md examples/antes-depois.md
+  SKILL.md README.pt-BR.md references/regras-de-escrita.md examples/antes-depois.md
 ```
 
 When adding a new linter rule:

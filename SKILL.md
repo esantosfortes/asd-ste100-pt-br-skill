@@ -136,7 +136,7 @@ Antes de reescrever, procure estes oito padrões mecânicos:
 
 ## Processo
 
-**Execução enxuta (1 turno por padrão):** todas as regras de reescrita já constam neste arquivo. Em uma reescrita comum, responda diretamente sem ler `references/`, `examples/` nem o código de `scripts/ste-lint-pt-br.py`.
+**Execução enxuta (1 turno por padrão):** todas as regras de reescrita já constam neste arquivo. Em uma reescrita comum (até 500 palavras), responda diretamente sem precisar abrir arquivos auxiliares ou executar scripts externos.
 
 1. Escolha o modo (`strict` ou `flavored`) e o preset de tamanho (`default` 22/27 ou `europarl` 20/25).
 2. Leia o texto inteiro uma vez para entender o sentido completo antes de alterar qualquer palavra.
@@ -147,7 +147,7 @@ Antes de reescrever, procure estes oito padrões mecânicos:
    - **Se o original não cita o ator**, não invente um ator — mantenha a voz passiva e sinalize se necessário.
    - **Se encurtar remover precisão obrigatória** (condição de segurança, exceção, número ou escopo), mantenha a formulação mais longa e registre em `Mantido como está:`.
    - Preserve concordância de gênero e número em pt-BR após cada edição.
-5. **Linter opcional:** execute `python3 <diretorio-do-skill>/scripts/ste-lint-pt-br.py` apenas sob pedido do usuário ou em arquivos longos (acima de 500 palavras). Valide somente o rascunho final em uma única chamada. Não pré-valide o texto bruto e não leia o código-fonte do script.
+5. **Linter opcional:** execute `python3 <diretorio-do-skill>/scripts/ste-lint-pt-br.py` apenas quando o usuário pedir validação mecânica ou em arquivos longos (acima de 500 palavras). O script usa apenas a biblioteca padrão do Python e é totalmente aberto para inspeção antes da execução. Valide apenas o rascunho final em uma única chamada.
    O linter nunca sinaliza hedges e não verifica preservação de sentido nem ator oculto na voz passiva — faça essas checagens manualmente.
 6. Produza a saída no formato abaixo. Se o texto já estiver conforme as regras, informe isso diretamente e não force alterações.
 
@@ -193,9 +193,8 @@ Logo abaixo da tabela, inclua uma linha `Mantido como está:` caso algum trecho 
 
 ## Arquivos adicionais
 
-Consulte estes arquivos apenas quando o usuário pedir fontes, exemplos extras ou manutenção do skill — não os leia em reescritas comuns.
+Estes arquivos trazem referências, exemplos extras e o linter CLI opcional para consulta quando o usuário pedir fontes, validação mecânica ou manutenção do skill:
 
 - `references/regras-de-escrita.md` — mapeamento completo da ASD-STE100 para pt-BR, derivação dos presets (incluindo Europarl v7), lista de hedges e fontes.
 - `examples/antes-depois.md` — exemplos comentados de regras e de saídas reais de agentes em pt-BR.
-- `scripts/ste-lint-pt-br.py` — linter determinístico apenas com biblioteca padrão do Python (19 regras, presets `default` e `europarl`, modos `strict` e `flavored`, marcadores `<!-- ste-lint: off/on -->` e `--selftest`).
-- `INTEGRATION.md` — bloco opcional para aplicar o núcleo do estilo globalmente em `CLAUDE.md`, `AGENTS.md` ou instruções de sessão.
+- `scripts/ste-lint-pt-br.py` — linter determinístico apenas com biblioteca padrão do Python (19 regras, presets `default` e `europarl`, modos `strict` e `flavored`, marcadores `<!-- ste-lint: off/on -->`, `--compare` e `--selftest`).

@@ -3,6 +3,7 @@
 # asd-ste100-pt-br-skill — Português Técnico Simplificado (pt-BR) para Agentes
 
 [![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
+[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
 [![Release](https://img.shields.io/github/v/release/esantosfortes/asd-ste100-pt-br-skill)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -175,10 +176,6 @@ O repositório segue o padrão aberto [Agent Skills](https://agentskills.io) (`S
 ### Claude.ai e Claude Desktop (ZIP)
 
 Baixe `asd-ste100-pt-br.zip` na [última release](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest) e envie em **Settings → Capabilities → Skills**.
-
-### Uso global em todas as sessões (opcional)
-
-Para aplicar o núcleo do estilo automaticamente em qualquer projeto, copie o bloco pronto de [`INTEGRATION.md`](INTEGRATION.md) para seu `CLAUDE.md`, `AGENTS.md` ou `.github/copilot-instructions.md`.
 
 ## Outros skills de escrita em pt-BR (qual usar?)
 

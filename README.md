@@ -3,6 +3,7 @@
 # asd-ste100-pt-br-skill — Simplified Technical Portuguese (pt-BR) for Agent Output
 
 [![CI](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/actions/workflows/ci.yml)
+[![skills.sh](https://skills.sh/b/esantosfortes/asd-ste100-pt-br-skill)](https://skills.sh/esantosfortes/asd-ste100-pt-br-skill)
 [![Release](https://img.shields.io/github/v/release/esantosfortes/asd-ste100-pt-br-skill)](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -168,10 +169,6 @@ The repository follows the open [Agent Skills](https://agentskills.io) format (`
 ### Claude.ai & Claude Desktop (ZIP)
 
 Download `asd-ste100-pt-br.zip` from the [latest release](https://github.com/esantosfortes/asd-ste100-pt-br-skill/releases/latest) and upload it under **Settings → Capabilities → Skills**.
-
-### Optional Global Style Block
-
-To apply the core pt-BR simplified style by default across all sessions, see [`INTEGRATION.md`](INTEGRATION.md) for a copy-paste snippet for `CLAUDE.md`, `AGENTS.md`, or `.github/copilot-instructions.md`.
 
 ## Related pt-BR Writing Skills
 

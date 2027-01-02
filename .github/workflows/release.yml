@@ -40,4 +40,9 @@ jobs:
       - name: Upload ZIP to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" dist/asd-ste100-pt-br.zip --clobber
+        run: |
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx 'asd-ste100-pt-br.zip'; then
+            echo "asd-ste100-pt-br.zip already exists on $TAG; skipping upload."
+          else
+            gh release upload "$TAG" dist/asd-ste100-pt-br.zip
+          fi
